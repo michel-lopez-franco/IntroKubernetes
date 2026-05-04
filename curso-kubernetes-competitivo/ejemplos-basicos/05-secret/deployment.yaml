@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-secret
+  labels:
+    app: app-secret
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app-secret
+  template:
+    metadata:
+      labels:
+        app: app-secret
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - 'echo "token cargado: ${API_TOKEN:+si}"; sleep 3600'
+          envFrom:
+            - secretRef:
+                name: app-secret
+

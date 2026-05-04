@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-observable
+  namespace: k8s-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: api-observable
+  template:
+    metadata:
+      labels:
+        app: api-observable
+    spec:
+      containers:
+        - name: api
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=$(APP_MESSAGE)"
+            - "-listen=:5678"
+          envFrom:
+            - configMapRef:
+                name: api-config
+          ports:
+            - containerPort: 5678
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5678
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5678
+            initialDelaySeconds: 10
+            periodSeconds: 10
+
